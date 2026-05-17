@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Base retro-tech modular para artículos, galerías y actualizaciones futuras." />
+  <title>RETRO//NÚCLEO</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#inicio">RETRO<span>//</span>NÚCLEO</a>
+    <nav class="nav">
+      <a href="#articulos">Artículos</a>
+      <a href="#linea-tiempo">Timeline</a>
+      <a href="#operador">Operador</a>
+    </nav>
+    <div class="actions">
+      <input id="search" class="search" type="search" placeholder="Buscar..." aria-label="Buscar" />
+      <button id="themeBtn" class="btn" type="button">Tema</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="inicio" class="hero">
+      <div class="hero-card">
+        <p class="kicker">BASE MODULAR // CONTENIDO DINÁMICO</p>
+        <h1 id="siteTitle">RETRO//NÚCLEO</h1>
+        <p id="siteSubtitle" class="subtitle">Una base sólida para artículos, imágenes, historias y futuras actualizaciones.</p>
+        <div class="hero-meta">
+          <span id="postCount">0 artículos</span>
+          <span id="lastUpdate">Sin actualizar</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="articulos" class="section">
+      <div class="section-head">
+        <h2>Artículos</h2>
+        <p>Contenido cargado desde un JSON externo.</p>
+      </div>
+      <div id="categoryTabs" class="tabs"></div>
+      <div id="postsGrid" class="grid"></div>
+    </section>
+
+    <section id="linea-tiempo" class="section split">
+      <article class="panel">
+        <div class="section-head">
+          <h2>Línea de tiempo</h2>
+          <p>Hitos del proyecto y evolución.</p>
+        </div>
+        <ul id="timelineList" class="timeline"></ul>
+      </article>
+      <aside id="operador" class="panel">
+        <div class="section-head">
+          <h2>Operador</h2>
+          <p>Perfil, enfoque y contexto.</p>
+        </div>
+        <div id="operatorCard"></div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="footerCopy">RETRO//NÚCLEO © 2026</span>
+    <span>Base preparada para escalado.</span>
+  </footer>
+
+  <dialog id="modal" class="modal">
+    <button id="closeModal" class="btn modal-close" type="button">Cerrar</button>
+    <div id="modalContent"></div>
+  </dialog>
+
+  <script>
+    let DATA = null;
+    let activeCategory = 'all';
+    let searchTerm = '';
+
+    const el = (id) => document.getElementById(id);
+
+    async function loadData() {
+      try {
+        const res = await fetch('content.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No content.json');
+        DATA = await res.json();
+      } catch (e) {
+        DATA = FALLBACK_DATA;
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      document.title = `${DATA.site.title} — Base modular`;
+      el('siteTitle').textContent = DATA.site.title;
+      el('siteSubtitle').textContent = DATA.site.subtitle;
+      el('postCount').textContent = `${DATA.articles.filter(a => a.published).length} artículos`;
+      el('lastUpdate').textContent = `Última actualización: ${DATA.site.updated_at}`;
+      el('footerCopy').textContent = `${DATA.site.title} © ${new Date().getFullYear()}`;
+      renderCategories();
+      renderArticles();
+      renderTimeline();
+      renderOperator();
+    }
+
+    function renderCategories() {
+      const cats = ['all', ...new Set(DATA.articles.filter(a => a.published).map(a => a.category))];
+      el('categoryTabs').innerHTML = cats.map(cat => {
+        const label = cat === 'all' ? 'Todos' : (DATA.categories[cat] || cat);
+        return `<button class="tab ${cat===activeCategory?'active':''}" data-cat="${cat}">${label}</button>`;
+      }).join('');
+      el('categoryTabs').querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderArticles();
+        });
+      });
+    }
+
+    function matchArticle(a) {
+      const hay = `${a.title} ${a.excerpt} ${(a.tags||[]).join(' ')} ${(a.body||[]).join(' ')}`.toLowerCase();
+      return (!searchTerm || hay.includes(searchTerm)) && (activeCategory === 'all' || a.category === activeCategory);
+    }
+
+    function renderArticles() {
+      const items = DATA.articles.filter(a => a.published && matchArticle(a));
+      el('postsGrid').innerHTML = items.length ? items.map(articleCard).join('') : '<div class="empty">No hay resultados.</div>';
+      el('postsGrid').querySelectorAll('[data-open]').forEach(btn => btn.addEventListener('click', () => openModal(btn.dataset.open)));
+    }
+
+    function articleCard(a) {
+      const image = a.image?.url ? `<img src="${a.image.url}" alt="${a.image.alt || a.title}" loading="lazy">` : `<div class="placeholder">${(a.image?.ascii||[]).join('<br>') || 'NO IMG'}</div>`;
+      return `
+        <article class="card">
+          <button class="card-media" data-open="${a.id}" type="button">${image}</button>
+          <div class="card-body">
+            <div class="card-top"><span>${DATA.categories[a.category] || a.category}</span><span>${a.read_time_min} min</span></div>
+            <h3>${a.title}</h3>
+            <p>${a.excerpt}</p>
+            <div class="card-bottom">
+              <span>${a.date || ''}</span>
+              <button class="link" data-open="${a.id}" type="button">Leer</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderTimeline() {
+      el('timelineList').innerHTML = DATA.timeline.map(item => `<li><span>${item.year}</span><p>${item.event}</p></li>`).join('');
+    }
+
+    function renderOperator() {
+      const p = DATA.operator;
+      el('operatorCard').innerHTML = `
+        <div class="operator">
+          <div class="avatar">${(p.avatar || []).join('<br>')}</div>
+          <h3>${p.handle}</h3>
+          <p>${p.bio}</p>
+          <div class="stats">${Object.entries(p.stats).map(([k,v]) => `<div><strong>${k.replaceAll('_',' ')}</strong><span>${v}</span></div>`).join('')}</div>
+        </div>`;
+    }
+
+    function openModal(id) {
+      const a = DATA.articles.find(x => x.id === id);
+      if (!a) return;
+      el('modalContent').innerHTML = `
+        <article class="modal-article">
+          <p class="modal-meta">${DATA.categories[a.category] || a.category} · ${a.date || ''} · ${a.read_time_min} min</p>
+          <h3>${a.title}</h3>
+          ${a.body.map(t => `<p>${t}</p>`).join('')}
+          <div class="tags">${(a.tags||[]).map(t => `<span>${t}</span>`).join('')}</div>
+        </article>`;
+      el('modal').showModal();
+    }
+
+    el('closeModal').addEventListener('click', () => el('modal').close());
+    el('modal').addEventListener('click', e => { if (e.target === el('modal')) el('modal').close(); });
+    el('search').addEventListener('input', e => { searchTerm = e.target.value.toLowerCase(); renderArticles(); });
+    el('themeBtn').addEventListener('click', () => document.body.classList.toggle('light'));
+
+    const FALLBACK_DATA = {
+      site: { title: 'RETRO//NÚCLEO', subtitle: 'Una base sólida para crecer sin romper el núcleo.', updated_at: '2026-05-16' },
+      categories: { hardware: 'Hardware', software: 'Software', redes: 'Redes', cultura: 'Cultura' },
+      operator: {
+        handle: 'El Operador',
+        bio: 'Arquitectura primero, estética después. Base funcional antes de expandir.',
+        avatar: ['╔══════╗','║ 00  ║','║ ▲▲ ║','║ ══  ║','╚══════╝'],
+        stats: { experiencia: 40, sistemas: 12, sesiones: 312 }
+      },
+      timeline: [
+        { year: '2026', event: 'Se crea la base modular del proyecto.' },
+        { year: '2026', event: 'Se agregan artículos, galerías y nuevas rutas.' },
+        { year: '2027', event: 'Escalado a versión grande y hosting profesional.' }
+      ],
+      articles: [
+        { id: '001', published: true, category: 'hardware', title: 'Base sólida antes de escalar', excerpt: 'Un núcleo limpio evita rehacer todo después.', body: ['Este artículo existe como prueba de estructura.', 'La lógica vive afuera del HTML principal.', 'El contenido entra por JSON para crecer sin dolor.'], tags: ['base', 'módulos', 'estructura'], read_time_min: 3, date: '2026-05-16', image: { ascii: ['[ BASE ]','[ CORE ]'] } },
+        { id: '002', published: true, category: 'redes', title: 'Contenido remoto y actualizable', excerpt: 'Artículos, textos e imágenes se cargan desde datos externos.', body: ['Esto permite publicar sin tocar el esqueleto.', 'Es ideal para updates, versiones y expansión futura.'], tags: ['json', 'content', 'updates'], read_time_min: 4, date: '2026-05-16', image: { ascii: ['[ JSON ]','[ DATA ]'] } }
+      ]
+    };
+
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+{
+  "site": {
+    "title": "RETRO//NÚCLEO",
+    "subtitle": "Base modular para artículos, galerías, textos e imagenes futuras.",
+    "updated_at": "2026-05-16",
+    "version": "0.1.0",
+    "author": "El Operador"
+  },
+  "categories": {
+    "hardware": "Hardware",
+    "software": "Software",
+    "redes": "Redes",
+    "cultura": "Cultura",
+    "archivo": "Archivo"
+  },
+  "operator": {
+    "handle": "El Operador",
+    "bio": "Construcción primero, apariencia después. Esta base está pensada para crecer sin romper el núcleo.",
+    "avatar": [
+      "╔══════╗",
+      "║ 0 0 ║",
+      "║  ▲  ║",
+      "║ ─── ║",
+      "╚══════╝"
+    ],
+    "stats": {
+      "experiencia": 40,
+      "sistemas": 12,
+      "sesiones": 312
+    }
+  },
+  "timeline": [
+    {
+      "year": "2026",
+      "event": "Se crea la base funcional con carga externa de contenido."
+    },
+    {
+      "year": "2026",
+      "event": "Se agregan nuevas secciones, imágenes y artículos sin tocar el núcleo."
+    },
+    {
+      "year": "2027",
+      "event": "Se migra a hosting profesional si el proyecto ya lo requiere."
+    }
+  ],
+  "articles": [
+    {
+      "id": "001",
+      "published": true,
+      "category": "hardware",
+      "title": "La base antes del brillo",
+      "excerpt": "Primero estructura, luego expansión visual y de contenido.",
+      "body": [
+        "Este artículo demuestra el flujo base.",
+        "El HTML no contiene el contenido final: solo lo interpreta.",
+        "El JSON será el centro de futuras actualizaciones."
+      ],
+      "tags": [
+        "base",
+        "módulo",
+        "escala"
+      ],
+      "read_time_min": 3,
+      "date": "2026-05-16",
+      "image": {
+        "ascii": [
+          "[ CORE ]",
+          "[ READY ]"
+        ]
+      }
+    },
+    {
+      "id": "002",
+      "published": true,
+      "category": "redes",
+      "title": "Contenido remoto y actualizable",
+      "excerpt": "Artículos, textos, imágenes y nuevas piezas llegan desde el mismo archivo JSON.",
+      "body": [
+        "Esto permite crecer sin tocar la estructura principal.",
+        "Más adelante puedes conectar CMS, hosting o incluso APIs externas.",
+        "Por ahora, la prioridad es mantener el núcleo limpio y estable."
+      ],
+      "tags": [
+        "json",
+        "updates",
+        "content"
+      ],
+      "read_time_min": 4,
+      "date": "2026-05-16",
+      "image": {
+        "ascii": [
+          "[ JSON ]",
+          "[ DATA ]"
+        ]
+      }
+    }
+  ]
+}
